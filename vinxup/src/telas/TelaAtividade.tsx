@@ -12,6 +12,13 @@ import {
 
 import AlertaAnsiedade from '../componentes/AlertaAnsiedade';
 import BalaoLontra from '../componentes/BalaoLontra';
+import {
+  ClassificarView,
+  EscolhaView,
+  EscritaView,
+  MINIMO_CARACTERES_ESCRITA,
+  NotaView,
+} from '../componentes/PassosAtividade';
 import { buscarAmigo } from '../services/AmigoService';
 import { salvarDiario } from '../services/DiarioService';
 import {
@@ -21,9 +28,9 @@ import {
 } from '../services/ProgressoService';
 import { getUsuarioLogado, rotaInicial } from '../services/SessaoService';
 import { buscarAtividadePorId, listarAtividades, personalizarTexto } from '../services/TrilhaService';
-import { Atividade, PassoPergunta } from '../types/Atividade';
+import { Atividade, Passo, PassoPergunta } from '../types/Atividade';
 import { NivelAnsiedade } from '../types/Ansiedade';
-import { RespostaPergunta } from '../types/Diario';
+import { RespostaEscrita, RespostaNota, RespostaPergunta } from '../types/Diario';
 import { confirmarAlerta, mostrarAlerta } from '../utils/alerta';
 import {
   EMOJIS_SENTIMENTO,
@@ -37,6 +44,39 @@ import { cores } from '../utils/tema';
 
 type Etapa = 'passos' | 'fechamento' | 'resultado';
 
+// Respostas das atividades psicoeducativas (não entram na pontuação).
+type Estado = {
+  respostas: Record<string, NivelAnsiedade>;
+  escolhas: Record<string, number>;
+  classificacoes: Record<string, Record<number, number>>;
+  notas: Record<string, number>;
+  escritas: Record<string, string[]>;
+};
+
+// Diz se o passo atual já foi respondido o bastante para continuar.
+function passoCompleto(passo: Passo, estado: Estado): boolean {
+  switch (passo.tipo) {
+    case 'narrativa':
+      return true;
+    case 'pergunta':
+      return estado.respostas[passo.id] !== undefined;
+    case 'escolha': {
+      const indice = estado.escolhas[passo.id];
+      return indice !== undefined && passo.opcoes[indice].correta;
+    }
+    case 'classificar': {
+      const dadas = estado.classificacoes[passo.id] ?? {};
+      return passo.itens.every((item, i) => dadas[i] === item.categoria);
+    }
+    case 'nota':
+      return estado.notas[passo.id] !== undefined;
+    case 'escrita': {
+      const campos = estado.escritas[passo.id] ?? [];
+      return passo.campos.every((_, i) => (campos[i] ?? '').trim().length >= MINIMO_CARACTERES_ESCRITA);
+    }
+  }
+}
+
 export default function TelaAtividade() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const atividade = id ? buscarAtividadePorId(id) : undefined;
@@ -46,6 +86,10 @@ export default function TelaAtividade() {
   const [etapa, setEtapa] = useState<Etapa>('passos');
   const [indice, setIndice] = useState(0);
   const [respostas, setRespostas] = useState<Record<string, NivelAnsiedade>>({});
+  const [escolhas, setEscolhas] = useState<Record<string, number>>({});
+  const [classificacoes, setClassificacoes] = useState<Record<string, Record<number, number>>>({});
+  const [notas, setNotas] = useState<Record<string, number>>({});
+  const [escritas, setEscritas] = useState<Record<string, string[]>>({});
   const [sentimento, setSentimento] = useState<number | null>(null);
   const [anotacao, setAnotacao] = useState('');
   const [salvando, setSalvando] = useState(false);
@@ -155,6 +199,12 @@ export default function TelaAtividade() {
       const nivel = respostas[p.id];
       return { perguntaId: p.id, nivel, pontos: pontosDoNivel(nivel) };
     });
+    const itensNota: RespostaNota[] = atv.passos
+      .filter((p) => p.tipo === 'nota')
+      .map((p) => ({ notaId: p.id, valor: notas[p.id] }));
+    const itensEscrita: RespostaEscrita[] = atv.passos
+      .filter((p) => p.tipo === 'escrita')
+      .map((p) => ({ escritaId: p.id, campos: (escritas[p.id] ?? []).map((c) => c.trim()) }));
     const { pontuacao, maximo } = calcularPontuacao(itens.map((i) => i.nivel));
     const nivel = classificarNivel(pontuacao, maximo);
     const alerta = precisaAlerta(pontuacao, maximo);
@@ -167,6 +217,8 @@ export default function TelaAtividade() {
         criancaId: usuario.id,
         atividadeId: atv.id,
         respostas: itens,
+        notas: itensNota,
+        escritas: itensEscrita,
         sentimento,
         anotacao: anotacao.trim(),
         criadoEm: Date.now(),
@@ -262,7 +314,8 @@ export default function TelaAtividade() {
   }
 
   // ---------------- Etapa: passos (narração e perguntas) ----------------
-  const respondida = passo.tipo === 'pergunta' ? respostas[passo.id] !== undefined : true;
+  const respondida = passoCompleto(passo, { respostas, escolhas, classificacoes, notas, escritas });
+  const personalizar = (texto: string) => personalizarTexto(texto, nomeAmigo);
 
   return (
     <ScrollView contentContainerStyle={estilos.container}>
@@ -275,11 +328,59 @@ export default function TelaAtividade() {
         </Text>
       </View>
 
-      <BalaoLontra texto={personalizarTexto(passo.texto, nomeAmigo)} />
+      <BalaoLontra texto={personalizar(passo.texto)} />
+
+      {passo.tipo === 'escolha' && (
+        <EscolhaView
+          passo={passo}
+          selecionada={escolhas[passo.id]}
+          aoSelecionar={(i) => setEscolhas({ ...escolhas, [passo.id]: i })}
+          personalizar={personalizar}
+        />
+      )}
+
+      {passo.tipo === 'classificar' && (
+        <ClassificarView
+          passo={passo}
+          respostas={classificacoes[passo.id]}
+          aoClassificar={(item, categoria) =>
+            setClassificacoes({
+              ...classificacoes,
+              [passo.id]: { ...classificacoes[passo.id], [item]: categoria },
+            })
+          }
+          personalizar={personalizar}
+        />
+      )}
+
+      {passo.tipo === 'nota' && (
+        <NotaView
+          valor={notas[passo.id]}
+          aoSelecionar={(valor) => setNotas({ ...notas, [passo.id]: valor })}
+        />
+      )}
+
+      {passo.tipo === 'escrita' && (
+        <EscritaView
+          passo={passo}
+          valores={escritas[passo.id]}
+          aoMudar={(campo, texto) => {
+            const atuais = [...(escritas[passo.id] ?? passo.campos.map(() => ''))];
+            atuais[campo] = texto;
+            setEscritas({ ...escritas, [passo.id]: atuais });
+          }}
+        />
+      )}
 
       {passo.tipo === 'pergunta' && (
         <View style={estilos.opcoes}>
-          {OPCOES_RESPOSTA.map((opcao) => {
+          {OPCOES_RESPOSTA.map((opcaoPadrao) => {
+            const opcao = {
+              ...opcaoPadrao,
+              rotulo: personalizar(
+                passo.opcoes?.find((o) => o.nivel === opcaoPadrao.nivel)?.texto ?? opcaoPadrao.rotulo
+              ),
+            };
             const selecionada = respostas[passo.id] === opcao.nivel;
             return (
               <TouchableOpacity

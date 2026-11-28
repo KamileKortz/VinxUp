@@ -156,21 +156,9 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
-  lontraAvatar: {
-    width: 110,
-    height: 110,
-  },
-  titulo: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: cores.texto,
-  },
-  subtitulo: {
-    fontSize: 16,
-    color: cores.azul,
-    marginTop: 4,
-    marginBottom: 24,
-  },
+  lontraAvatar: { width: 110, height: 110 },
+  titulo: { fontSize: 32, fontWeight: '800', color: cores.texto },
+  subtitulo: { fontSize: 16, color: cores.azul, marginTop: 4, marginBottom: 24 },
   form: {
     width: '100%',
     maxWidth: 420,

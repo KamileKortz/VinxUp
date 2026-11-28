@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import AlertaAnsiedade from '../componentes/AlertaAnsiedade';
+import BarraNavegacaoResponsavel from '../componentes/BarraNavegacaoResponsavel';
 import Cabecalho from '../componentes/Cabecalho';
 import EtiquetaNivel from '../componentes/EtiquetaNivel';
 import { buscarAcesso } from '../services/AcessoService';
@@ -68,8 +69,9 @@ export default function TelaAcompanhamento() {
   const alerta = temAlertaRecente(progressos);
 
   return (
-    <ScrollView contentContainerStyle={estilos.container}>
-      <Cabecalho titulo={vinculo?.criancaNome ?? 'Acompanhamento'} subtitulo="Progresso na trilha" />
+    <View style={estilos.wrapper}>
+      <ScrollView contentContainerStyle={estilos.container}>
+        <Cabecalho titulo={vinculo?.criancaNome ?? 'Acompanhamento'} subtitulo="Progresso na trilha" />
 
       <View style={estilos.conteudo}>
         {alerta && (
@@ -158,12 +160,18 @@ export default function TelaAcompanhamento() {
             Código para vincular outro responsável a {vinculo.criancaNome}: {vinculo.codigo}
           </Text>
         )}
-      </View>
-    </ScrollView>
+        </View>
+      </ScrollView>
+      <BarraNavegacaoResponsavel abaAtiva="painel" />
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: cores.fundo,
+  },
   container: {
     flexGrow: 1,
     backgroundColor: cores.fundo,

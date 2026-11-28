@@ -1,8 +1,9 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import Cabecalho from '../componentes/Cabecalho';
+import BarraNavegacaoResponsavel from '../componentes/BarraNavegacaoResponsavel';
 import { getUsuarioLogado, rotaInicial } from '../services/SessaoService';
 import { cadastrarCriancaVinculada } from '../services/UsuarioService';
 import { criarVinculo } from '../services/VinculoService';
@@ -70,8 +71,9 @@ export default function TelaCadastroCrianca() {
   }
 
   return (
-    <ScrollView contentContainerStyle={estilos.container}>
-      <Cabecalho titulo="Cadastrar criança" subtitulo="A criança entra com este email e senha" />
+    <View style={estilos.wrapper}>
+      <ScrollView contentContainerStyle={estilos.container}>
+        <Cabecalho titulo="Cadastrar criança" subtitulo="A criança entra com este email e senha" />
 
       <Text style={estilos.rotulo}>Nome</Text>
       <TextInput
@@ -115,11 +117,17 @@ export default function TelaCadastroCrianca() {
       >
         <Text style={estilos.textoBotao}>{salvando ? 'Cadastrando...' : 'Cadastrar criança'}</Text>
       </TouchableOpacity>
-    </ScrollView>
+      </ScrollView>
+      <BarraNavegacaoResponsavel abaAtiva="cadastro" />
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: cores.fundo,
+  },
   container: {
     flexGrow: 1,
     backgroundColor: cores.fundo,

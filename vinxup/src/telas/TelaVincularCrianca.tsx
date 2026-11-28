@@ -1,8 +1,9 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import Cabecalho from '../componentes/Cabecalho';
+import BarraNavegacaoResponsavel from '../componentes/BarraNavegacaoResponsavel';
 import { getUsuarioLogado, rotaInicial } from '../services/SessaoService';
 import { vincularPorCodigo } from '../services/VinculoService';
 import { mostrarAlerta } from '../utils/alerta';
@@ -54,8 +55,9 @@ export default function TelaVincularCrianca() {
   }
 
   return (
-    <ScrollView contentContainerStyle={estilos.container}>
-      <Cabecalho
+    <View style={estilos.wrapper}>
+      <ScrollView contentContainerStyle={estilos.container}>
+        <Cabecalho
         titulo="Vincular criança"
         subtitulo="Peça o código de vínculo ao responsável que cadastrou a criança, ou veja em “Perfil”, no app da criança"
       />
@@ -73,11 +75,17 @@ export default function TelaVincularCrianca() {
       <TouchableOpacity style={estilos.botao} onPress={aoVincular}>
         <Text style={estilos.textoBotao}>Vincular</Text>
       </TouchableOpacity>
-    </ScrollView>
+      </ScrollView>
+      <BarraNavegacaoResponsavel abaAtiva="vincular" />
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: cores.fundo,
+  },
   container: {
     flexGrow: 1,
     backgroundColor: cores.fundo,

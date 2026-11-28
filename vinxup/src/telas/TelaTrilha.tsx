@@ -123,7 +123,6 @@ const estilos = StyleSheet.create({
     backgroundColor: cores.fundoTrilha,
   },
   container: {
-    paddingTop: 40,
     paddingBottom: 20,
   },
   tituloTrilha: {

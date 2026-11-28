@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { observarSessao } from '../src/services/SessaoService';
 import { cores } from '../src/utils/tema';
@@ -18,33 +19,35 @@ export default function Layout() {
 
   if (carregandoSessao) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: cores.fundo }}>
-        <ActivityIndicator size="large" color={cores.azul} />
-      </View>
+      <SafeAreaProvider>
+        <SafeAreaView style={{ flex: 1, backgroundColor: cores.azulClaro }} edges={['top', 'bottom']}>
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: cores.fundo }}>
+            <ActivityIndicator size="large" color={cores.azul} />
+          </View>
+        </SafeAreaView>
+      </SafeAreaProvider>
     );
   }
 
   // Telas da criança não têm cabeçalho (layout próprio, com a lontra).
   // Telas do responsável usam o cabeçalho padrão, que traz o botão de voltar.
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        headerTintColor: cores.azul,
-        headerStyle: { backgroundColor: cores.fundo },
-      }}
-    >
-      <Stack.Screen name="index" />
-      <Stack.Screen name="login" />
-      <Stack.Screen name="cadastro" options={{ headerShown: true, title: 'Cadastro' }} />
-      <Stack.Screen name="trilha" />
-      <Stack.Screen name="historico" />
-      <Stack.Screen name="perfil" />
-      <Stack.Screen name="amigo" options={{ headerShown: true, title: 'Meu Amigo' }} />
-      <Stack.Screen name="painel" options={{ title: 'Painel do responsável' }} />
-      <Stack.Screen name="cadastro-crianca" options={{ headerShown: true, title: 'Cadastrar criança' }} />
-      <Stack.Screen name="vincular-crianca" options={{ headerShown: true, title: 'Vincular criança' }} />
-      <Stack.Screen name="acompanhamento/[id]" options={{ headerShown: true, title: 'Acompanhamento' }} />
-    </Stack>
+    <SafeAreaProvider>
+      <SafeAreaView style={{ flex: 1, backgroundColor: cores.azulClaro }} edges={['top', 'bottom']}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="login" />
+          <Stack.Screen name="cadastro" />
+          <Stack.Screen name="trilha" />
+          <Stack.Screen name="historico" />
+          <Stack.Screen name="perfil" />
+          <Stack.Screen name="amigo" />
+          <Stack.Screen name="painel" />
+          <Stack.Screen name="cadastro-crianca" />
+          <Stack.Screen name="vincular-crianca" />
+          <Stack.Screen name="acompanhamento/[id]" />
+        </Stack>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }

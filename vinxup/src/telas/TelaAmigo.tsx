@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import Cabecalho from '../componentes/Cabecalho';
+import BarraNavegacao from '../componentes/BarraNavegacao';
 import SeletorPilula from '../componentes/SeletorPilula';
 import { AMIGO_PADRAO, buscarAmigo, salvarAmigo } from '../services/AmigoService';
 import { getUsuarioLogado, rotaInicial } from '../services/SessaoService';
@@ -87,8 +88,9 @@ export default function TelaAmigo() {
   const corAtual = CORES_AMIGO.find((c) => c.valor === cor)?.hex ?? cores.azulClaro;
 
   return (
-    <ScrollView contentContainerStyle={estilos.container}>
-      <Cabecalho titulo="Meu Amigo" subtitulo="Crie o personagem das histórias" />
+    <View style={estilos.wrapper}>
+      <ScrollView contentContainerStyle={estilos.container}>
+        <Cabecalho titulo="Meu Amigo" subtitulo="Crie o personagem das histórias" />
 
       <View style={estilos.conteudo}>
         <View style={[estilos.previa, { backgroundColor: corAtual }]}>
@@ -146,15 +148,20 @@ export default function TelaAmigo() {
           <Text style={estilos.textoBotao}>Salvar</Text>
         </TouchableOpacity>
       </View>
-    </ScrollView>
+      </ScrollView>
+      <BarraNavegacao abaAtiva="perfil" />
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: cores.fundo,
+  },
   container: {
     flexGrow: 1,
     backgroundColor: cores.fundo,
-    paddingTop: 30,
     paddingBottom: 40,
   },
   conteudo: {

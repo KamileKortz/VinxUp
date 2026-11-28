@@ -93,7 +93,6 @@ const estilos = StyleSheet.create({
     backgroundColor: cores.fundo,
   },
   container: {
-    paddingTop: 30,
     paddingBottom: 20,
   },
   conteudo: {

@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import AlertaAnsiedade from '../componentes/AlertaAnsiedade';
+import BarraNavegacaoResponsavel from '../componentes/BarraNavegacaoResponsavel';
 import Cabecalho from '../componentes/Cabecalho';
 import { buscarAcesso } from '../services/AcessoService';
 import { listarProgressosPorCrianca } from '../services/ProgressoService';
@@ -79,20 +80,13 @@ export default function TelaPainel() {
   const comAlerta = resumos.filter((r) => r.alerta);
 
   return (
-    <ScrollView contentContainerStyle={estilos.container}>
-      <Cabecalho titulo="Painel" subtitulo={usuario ? `Olá, ${usuario.nome}!` : undefined} />
-
-      <View style={estilos.navContainer}>
-        <TouchableOpacity style={estilos.botao} onPress={() => router.push('/cadastro-crianca')}>
-          <Text style={estilos.botaoTexto}>+ Cadastrar criança</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={estilos.botao} onPress={() => router.push('/vincular-crianca')}>
-          <Text style={estilos.botaoTexto}>Vincular com código</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[estilos.botao, estilos.botaoSecundario]} onPress={sair}>
-          <Text style={estilos.botaoTexto}>Sair</Text>
-        </TouchableOpacity>
-      </View>
+    <View style={estilos.wrapper}>
+      <ScrollView contentContainerStyle={estilos.container}>
+        <Cabecalho
+          titulo="Painel"
+          subtitulo={usuario ? `Olá, ${usuario.nome}!` : undefined}
+          onSair={sair}
+        />
 
       <View style={estilos.conteudo}>
         {comAlerta.length > 0 && (
@@ -131,37 +125,22 @@ export default function TelaPainel() {
             </TouchableOpacity>
           ))
         )}
-      </View>
-    </ScrollView>
+        </View>
+      </ScrollView>
+      <BarraNavegacaoResponsavel abaAtiva="painel" />
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: cores.fundo,
+  },
   container: {
     flexGrow: 1,
     backgroundColor: cores.fundo,
     paddingBottom: 40,
-  },
-  navContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginHorizontal: 20,
-    marginBottom: 20,
-  },
-  botao: {
-    backgroundColor: cores.azul,
-    borderRadius: 22,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-  },
-  botaoSecundario: {
-    backgroundColor: cores.textoSuave,
-  },
-  botaoTexto: {
-    color: cores.branco,
-    fontSize: 14,
-    fontWeight: 'bold',
   },
   conteudo: {
     marginHorizontal: 20,

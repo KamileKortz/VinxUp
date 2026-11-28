@@ -12,6 +12,7 @@ import {
 
 import AlertaAnsiedade from '../componentes/AlertaAnsiedade';
 import BalaoLontra from '../componentes/BalaoLontra';
+import CabecalhoLontra from '../componentes/CabecalhoLontra';
 import {
   ClassificarView,
   EscolhaView,
@@ -241,6 +242,7 @@ export default function TelaAtividade() {
   if (etapa === 'resultado') {
     return (
       <ScrollView contentContainerStyle={estilos.container}>
+          <CabecalhoLontra texto={atv.titulo} />
         <BalaoLontra texto={`Parabéns! Você concluiu "${atv.titulo}"! 🎉`} />
 
         {houveAlerta && (
@@ -265,6 +267,7 @@ export default function TelaAtividade() {
   if (etapa === 'fechamento') {
     return (
       <ScrollView contentContainerStyle={estilos.container}>
+          <CabecalhoLontra texto={atv.titulo} />
         <View style={estilos.blocoTopo}>
           <TouchableOpacity onPress={aoSair}>
             <Text style={estilos.sair}>✕ Sair</Text>
@@ -319,6 +322,7 @@ export default function TelaAtividade() {
 
   return (
     <ScrollView contentContainerStyle={estilos.container}>
+      <CabecalhoLontra texto={atv.titulo} />
       <View style={estilos.blocoTopo}>
         <TouchableOpacity onPress={aoSair}>
           <Text style={estilos.sair}>✕ Sair</Text>
@@ -429,7 +433,6 @@ const estilos = StyleSheet.create({
     flexGrow: 1,
     backgroundColor: cores.fundo,
     paddingHorizontal: 20,
-    paddingTop: 40,
     paddingBottom: 30,
   },
   blocoTopo: {

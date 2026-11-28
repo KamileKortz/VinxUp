@@ -2,7 +2,7 @@
 
 | ID    | Tipo | Nome                            | Descrição                                                  | Prioridade | Critério de aceite                                          |
 | ----- | ---- | ------------------------------- | ---------------------------------------------------------- | ---------- | ----------------------------------------------------------- |
-| RF-01 | RF   | Cadastro de usuário responsável | O sistema deve permitir o cadastro de pais ou responsáveis | Baixa       | Usuário responsável pode se cadastrar com dados válidos     |
+| RF-01 | RF   | Cadastro de usuário responsável | O sistema deve permitir o cadastro de pais ou responsáveis | Alta       | Usuário responsável pode se cadastrar com dados válidos     |
 | RF-02 | RF   | Cadastro de usuário criança     | Cadastro de criança atrelado a uma conta de responsável    | Alta       | Usuário criança pode se cadastrar com dados válidos         |
 | RF-03 | RF   | Autenticação do usuário         | O sistema deve permitir login                              | Alta       | Usuário cadastrado pode fazer login com dados válidos       |
 | RF-04 | RF   | Atividades progressivas         | O sistema deve apresentar atividades lúdicas progressivas  | Alta       | Sistema apresenta atividades conforme o nível de ansiedade  |

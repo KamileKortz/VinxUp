@@ -73,7 +73,11 @@ export default function TelaCadastroCrianca() {
   return (
     <View style={estilos.wrapper}>
       <ScrollView contentContainerStyle={estilos.container}>
-        <Cabecalho titulo="Cadastrar criança" subtitulo="A criança entra com este email e senha" />
+        <Cabecalho
+          titulo="Cadastrar criança"
+          subtitulo="A criança entra com este email e senha"
+          expandido
+        />
 
       <Text style={estilos.rotulo}>Nome</Text>
       <TextInput

@@ -76,7 +76,7 @@ export default function TelaLogin() {
     <ScrollView contentContainerStyle={estilos.container}>
       <View style={estilos.avatarCirculo}>
         <Image
-          source={require('../../assets/VinxUp.png')}
+                source={require('../../assets/Logotipo.png')}
           style={estilos.lontraAvatar}
           resizeMode="contain"
         />
@@ -151,12 +151,11 @@ const estilos = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: cores.amarelo,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
   },
-  lontraAvatar: { width: 110, height: 110 },
+  lontraAvatar: { width: 140, height: 140 },
   titulo: { fontSize: 32, fontWeight: '800', color: cores.texto },
   subtitulo: { fontSize: 16, color: cores.azul, marginTop: 4, marginBottom: 24 },
   form: {

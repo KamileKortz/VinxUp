@@ -58,9 +58,10 @@ export default function TelaVincularCrianca() {
     <View style={estilos.wrapper}>
       <ScrollView contentContainerStyle={estilos.container}>
         <Cabecalho
-        titulo="Vincular criança"
-        subtitulo="Peça o código de vínculo ao responsável que cadastrou a criança, ou veja em “Perfil”, no app da criança"
-      />
+          titulo="Vincular criança"
+          subtitulo="Peça o código de vínculo ao responsável que cadastrou a criança, ou veja em “Perfil”, no app da criança"
+          expandido
+        />
 
       <Text style={estilos.rotulo}>Código de vínculo</Text>
       <TextInput

@@ -10,28 +10,32 @@ type BarraNavegacaoProps = {
 };
 
 const ABAS: { aba: Aba; emoji: string; rotulo: string; rota: string }[] = [
-  { aba: 'trilha', emoji: '🏠', rotulo: 'Trilha', rota: '/trilha' },
-  { aba: 'historico', emoji: '🕒', rotulo: 'Histórico', rota: '/historico' },
-  { aba: 'perfil', emoji: '👤', rotulo: 'Perfil', rota: '/perfil' },
+  { aba: 'trilha', emoji: '⌂', rotulo: 'Trilha', rota: '/trilha' },
+  { aba: 'historico', emoji: '⏱︎', rotulo: 'Histórico', rota: '/historico' },
+  { aba: 'perfil', emoji: '☺︎', rotulo: 'Perfil', rota: '/perfil' },
 ];
 
 export default function BarraNavegacao({ abaAtiva }: BarraNavegacaoProps) {
   return (
     <View style={estilos.container}>
-      {ABAS.map((item) => (
-        <TouchableOpacity
-          key={item.aba}
-          style={estilos.botaoIcone}
-          onPress={() => {
-            if (item.aba !== abaAtiva) router.replace(item.rota);
-          }}
-        >
-          <View style={[estilos.circuloIcone, item.aba === abaAtiva && estilos.circuloAtivo]}>
-            <Text style={estilos.emoji}>{item.emoji}</Text>
-          </View>
-          <Text style={estilos.rotulo}>{item.rotulo}</Text>
-        </TouchableOpacity>
-      ))}
+      {ABAS.map((item) => {
+        const ativa = item.aba === abaAtiva;
+
+        return (
+          <TouchableOpacity
+            key={item.aba}
+            style={estilos.botaoIcone}
+            onPress={() => {
+              if (!ativa) router.replace(item.rota);
+            }}
+          >
+            <View style={[estilos.circuloIcone, ativa && estilos.circuloAtivo]}>
+              <Text style={[estilos.emoji, ativa && estilos.emojiAtivo]}>{item.emoji}</Text>
+            </View>
+            <Text style={estilos.rotulo}>{item.rotulo}</Text>
+          </TouchableOpacity>
+        );
+      })}
     </View>
   );
 }
@@ -68,6 +72,12 @@ const estilos = StyleSheet.create({
   },
   emoji: {
     fontSize: 27,
+    lineHeight: 30,
+    color: cores.amarelo,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
   },
+  emojiAtivo: { color: cores.azul },
   rotulo: { color: cores.texto, fontSize: 12, fontWeight: '700', marginTop: 3 },
 });

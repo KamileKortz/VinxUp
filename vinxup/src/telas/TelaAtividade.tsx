@@ -242,7 +242,7 @@ export default function TelaAtividade() {
   if (etapa === 'resultado') {
     return (
       <ScrollView contentContainerStyle={estilos.container}>
-          <CabecalhoLontra texto={atv.titulo} />
+          <CabecalhoLontra texto={atv.titulo} expandido />
         <BalaoLontra texto={`Parabéns! Você concluiu "${atv.titulo}"! 🎉`} />
 
         {houveAlerta && (
@@ -267,12 +267,7 @@ export default function TelaAtividade() {
   if (etapa === 'fechamento') {
     return (
       <ScrollView contentContainerStyle={estilos.container}>
-          <CabecalhoLontra texto={atv.titulo} />
-        <View style={estilos.blocoTopo}>
-          <TouchableOpacity onPress={aoSair}>
-            <Text style={estilos.sair}>✕ Sair</Text>
-          </TouchableOpacity>
-        </View>
+          <CabecalhoLontra texto={atv.titulo} subtitulo="Finalização da atividade" onSair={aoSair} expandido />
 
         <BalaoLontra texto="Como você se sentiu durante a atividade?" />
         <View style={estilos.emojisContainer}>
@@ -322,15 +317,12 @@ export default function TelaAtividade() {
 
   return (
     <ScrollView contentContainerStyle={estilos.container}>
-      <CabecalhoLontra texto={atv.titulo} />
-      <View style={estilos.blocoTopo}>
-        <TouchableOpacity onPress={aoSair}>
-          <Text style={estilos.sair}>✕ Sair</Text>
-        </TouchableOpacity>
-        <Text style={estilos.progresso}>
-          {atv.titulo} · {indice + 1}/{totalPassos}
-        </Text>
-      </View>
+      <CabecalhoLontra
+        texto={atv.titulo}
+        subtitulo={`${indice + 1}/${totalPassos}`}
+        onSair={aoSair}
+        expandido
+      />
 
       <BalaoLontra texto={personalizar(passo.texto)} />
 
@@ -434,22 +426,6 @@ const estilos = StyleSheet.create({
     backgroundColor: cores.fundo,
     paddingHorizontal: 20,
     paddingBottom: 30,
-  },
-  blocoTopo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  sair: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: cores.azul,
-  },
-  progresso: {
-    fontSize: 13,
-    color: cores.textoSuave,
-    fontWeight: '600',
   },
   opcoes: {
     gap: 10,

@@ -99,6 +99,7 @@ const estilos = StyleSheet.create({
   },
   conteudo: {
     marginHorizontal: 20,
+    marginTop: 20,
   },
   vazio: {
     fontSize: 14,

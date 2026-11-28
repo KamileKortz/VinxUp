@@ -12,7 +12,7 @@ export default function BalaoLontra({ texto }: BalaoLontraProps) {
     <View style={estilos.container}>
       <View style={estilos.avatar}>
         <Image
-          source={require('../../assets/VinxUp.png')}
+        source={require('../../assets/Logotipo.png')}
           style={estilos.lontra}
           resizeMode="contain"
         />
@@ -28,20 +28,20 @@ const estilos = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    marginTop: 16,
     marginBottom: 20,
   },
   avatar: {
     width: 70,
     height: 70,
     borderRadius: 35,
-    backgroundColor: cores.amarelo,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 10,
   },
   lontra: {
-    width: 58,
-    height: 58,
+    width: 70,
+    height: 70,
   },
   balao: {
     flex: 1,

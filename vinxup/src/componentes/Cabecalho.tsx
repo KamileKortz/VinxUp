@@ -6,13 +6,14 @@ type CabecalhoProps = {
   titulo: string;
   subtitulo?: string;
   onSair?: () => void;
+  expandido?: boolean;
 };
 
-export default function Cabecalho({ titulo, subtitulo, onSair }: CabecalhoProps) {
+export default function Cabecalho({ titulo, subtitulo, onSair, expandido = false }: CabecalhoProps) {
   return (
-    <View style={estilos.container}>
+    <View style={[estilos.container, expandido && estilos.expandido]}>
       <View style={estilos.logoFundo}>
-        <Image source={require('../../assets/VinxUp.png')} style={estilos.logo} resizeMode="contain" />
+        <Image source={require('../../assets/Logotipo.png')} style={estilos.logo} resizeMode="contain" />
       </View>
       <View style={estilos.textos}>
         <Text style={estilos.titulo}>{titulo}</Text>
@@ -38,16 +39,16 @@ const estilos = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: cores.azul,
   },
+  expandido: { marginHorizontal: -24 },
   logoFundo: {
     width: 58,
     height: 58,
     borderRadius: 29,
-    backgroundColor: cores.amarelo,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 10,
   },
-  logo: { width: 52, height: 52 },
+  logo: { width: 58, height: 58 },
   textos: {
     flex: 1,
   },

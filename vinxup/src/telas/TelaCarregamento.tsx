@@ -28,7 +28,7 @@ export default function TelaCarregamento() {
         </View>
 
         <Image
-          source={require('../../assets/VinxUp.png')}
+            source={require('../../assets/Logotipo.png')}
           style={estilos.lontra}
           resizeMode="contain"
         />

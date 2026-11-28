@@ -144,6 +144,7 @@ const estilos = StyleSheet.create({
   },
   conteudo: {
     marginHorizontal: 20,
+    paddingTop: 20,
   },
   vazio: {
     fontSize: 14,

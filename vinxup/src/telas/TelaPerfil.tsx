@@ -74,7 +74,7 @@ export default function TelaPerfil() {
           </View>
 
           <TouchableOpacity style={estilos.botao} onPress={() => router.push('/amigo')}>
-            <Text style={estilos.textoBotao}>🦦 Meu Amigo</Text>
+            <Text style={estilos.textoBotao}>Meu Amigo</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[estilos.botao, estilos.botaoSair]} onPress={sair}>
             <Text style={estilos.textoBotao}>Sair</Text>
@@ -97,6 +97,7 @@ const estilos = StyleSheet.create({
   },
   conteudo: {
     marginHorizontal: 20,
+    marginTop: 20,
   },
   cartao: {
     backgroundColor: cores.branco,

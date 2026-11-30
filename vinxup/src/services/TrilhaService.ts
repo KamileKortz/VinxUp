@@ -7,7 +7,7 @@ import {
 } from '../types/Atividade';
 
 // ---------------------------------------------------------------------------
-// Conteúdo da trilha. Fica aqui (e não no Firestore) por enquanto: o protótipo
+// Conteúdo da trilha. Fica aqui por enquanto: o protótipo
 // terá uma única trilha completa, com tema escolar. Como as telas só chamam as
 // funções deste service, mover o conteúdo para o Firestore depois não exige
 // mexer nas telas.
@@ -15,7 +15,7 @@ import {
 // {amigo} é trocado pelo nome que a criança deu ao personagem Amigo. Os textos
 // evitam adjetivos de gênero porque o Amigo é personalizável.
 //
-// Estrutura de cada atividade (módulo): cena -> sentimento (pontuado) ->
+// Estrutura de cada atividade : cena -> sentimento (pontuado) ->
 // pensamento automático (pontuado) -> atividade "detetive" -> pensamento
 // alternativo -> desfecho (nem sempre positivo) -> pensamento compensatório.
 // O check-in final (emoji + anotação) é a etapa "fechamento" da TelaAtividade.
@@ -25,8 +25,6 @@ import {
 // alternativo/compensatório). "Fato x palpite" e "detetive de pensamentos" são
 // analogias infantis, não termos do livro.
 //
-// O texto abaixo deve ser revisado com a orientadora/psicóloga antes do uso
-// com crianças.
 // ---------------------------------------------------------------------------
 
 function narrativa(texto: string): Passo {

@@ -2,15 +2,13 @@ import { NivelAnsiedade } from '../types/Ansiedade';
 import { Progresso } from '../types/Progresso';
 
 // ---------------------------------------------------------------------------
-// Pontuação de ansiedade (inspirada no mini-SPIN, conforme o artigo).
+// Pontuação de ansiedade (inspirada no mini-SPIN).
 //
 // Cada pergunta reflexiva tem 4 respostas possíveis, uma por nível. Cada nível
 // vale uma pontuação: quanto mais alta, maior a ansiedade identificada.
 //
 // ATENÇÃO: os valores abaixo (0 a 3 e o limite de 50%) são um PONTO DE PARTIDA.
-// O limite de 50% espelha o ponto de corte do mini-SPIN (6 de 12), mas o app
-// NÃO faz diagnóstico: confirme o ponto de corte final com a orientadora ou
-// com um profissional de psicologia antes de usar com crianças reais.
+// O limite de 50% espelha o ponto de corte do mini-SPIN (6 de 12)
 // ---------------------------------------------------------------------------
 
 export const PONTOS_POR_NIVEL: Record<NivelAnsiedade, number> = {

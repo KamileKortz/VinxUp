@@ -8,7 +8,7 @@ type AlertaAnsiedadeProps = {
 };
 
 // Aviso exibido quando a pontuação de ansiedade passa do limite considerado
-// seguro: orienta a procurar ajuda profissional (não é um diagnóstico).
+
 export default function AlertaAnsiedade({ titulo, mensagem }: AlertaAnsiedadeProps) {
   return (
     <View style={estilos.container}>

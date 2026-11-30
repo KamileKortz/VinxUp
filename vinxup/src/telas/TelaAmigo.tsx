@@ -166,6 +166,7 @@ const estilos = StyleSheet.create({
   },
   conteudo: {
     marginHorizontal: 24,
+    marginTop: 20,
   },
   previa: {
     width: 120,

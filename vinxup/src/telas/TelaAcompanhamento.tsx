@@ -179,6 +179,7 @@ const estilos = StyleSheet.create({
   },
   conteudo: {
     marginHorizontal: 20,
+    marginTop: 20,
   },
   secao: {
     fontSize: 18,

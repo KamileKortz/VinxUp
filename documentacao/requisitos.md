@@ -1,17 +1,19 @@
 # Requisitos Funcionais do Sistema
 
-| ID    | Tipo | Nome                            | Descrição                                                  | Prioridade | Critério de aceite                                          |
-| ----- | ---- | ------------------------------- | ---------------------------------------------------------- | ---------- | ----------------------------------------------------------- |
-| RF-01 | RF   | Cadastro de usuário responsável | O sistema deve permitir o cadastro de pais ou responsáveis | Baixa       | Usuário responsável pode se cadastrar com dados válidos     |
-| RF-02 | RF   | Cadastro de usuário criança     | Cadastro de criança atrelado a uma conta de responsável    | Alta       | Usuário criança pode se cadastrar com dados válidos         |
-| RF-03 | RF   | Autenticação do usuário         | O sistema deve permitir login                              | Alta       | Usuário cadastrado pode fazer login com dados válidos       |
-| RF-04 | RF   | Atividades progressivas         | O sistema deve apresentar atividades lúdicas progressivas  | Alta       | Sistema apresenta atividades conforme o nível de ansiedade  |
-| RF-05 | RF   | Registro de ansiedade           | Registrar ansiedade e/ou anotações depois das atividades          | Média       | Usuário registra ansiedade antes e depois de cada atividade |
-| RF-06 | RF   | Histórico de atividades         | Permitir acesso ao histórico de atividades                 | Média      | Responsável consulta histórico da criança                   |
-| RF-07 | RF   | Identificação de padrões        | Identificar padrões de ansiedade com gráficos                           | Média      | Sistema apresenta padrões com base nos registros            |
-| RF-08 | RF   | Gerenciamento de contas         | Editar ou excluir cadastros                                | Alta       | Alterações salvas corretamente e exclusões sem erro         |
-| RF-09 | RF   | Notificações de atividades      | Enviar lembretes de atividades                             | Baixa      | Usuário recebe notificações conforme configuração           |
-| RF-10 | RF   | Notificações de registro        | Lembretes para registros diários                           | Baixa      | Usuário recebe lembretes corretamente                       |
-| RF-11 | RF   | Personalizar notificações       | Configurar horário e conteúdo das notificações             | Baixa      | Configurações são aplicadas corretamente                    |
-| RF-12 | RF   | Conclusão de atividade          | Marcar atividades como concluídas                          | Alta       | Atividade aparece como concluída no histórico               |
-| RF-13 | RF   | Controle de permissões          | Diferenciar permissões entre responsável e criança         | Média       | Permissões respeitadas corretamente                         |
+Esta tabela distingue o requisito originalmente definido da situação observada no protótipo atual. O VinxUp é uma ferramenta psicoeducativa de apoio; não realiza diagnóstico nem substitui acompanhamento profissional.
+
+| ID | Nome | Descrição e critério de aceite | Prioridade | Situação no protótipo |
+| --- | --- | --- | --- | --- |
+| RF-01 | Cadastro de responsável | Permitir cadastro de responsável com nome, e-mail, data de nascimento e senha válidos. | Alta | Implementado. |
+| RF-02 | Cadastro de criança vinculada | Permitir que responsável autenticado cadastre criança e crie o vínculo entre as contas. | Alta | Implementado. |
+| RF-03 | Autenticação | Permitir entrada com e-mail e senha, verificando o tipo de perfil selecionado; oferecer redefinição de senha. | Alta | Implementado. |
+| RF-04 | Atividades progressivas | Apresentar atividades conforme o nível de ansiedade registrado. | Alta | Parcial: seis atividades são desbloqueadas pela conclusão da anterior, não pelo nível de ansiedade. |
+| RF-05 | Registro de ansiedade | Registrar ansiedade antes e depois de cada atividade. | Média | Parcial: registra, após a atividade, respostas pontuadas, sentimento e anotação opcional. |
+| RF-06 | Histórico de atividades | Permitir ao responsável consultar o histórico da criança. | Média | Implementado; a criança também consulta seu histórico privado. |
+| RF-07 | Identificação de padrões | Apresentar padrões derivados dos registros. | Média | Parcial: há gráfico de barras por atividade, sem inferência de padrões ao longo do tempo. |
+| RF-08 | Gerenciamento de contas | Editar ou excluir cadastros sem erro. | Alta | Não implementado. |
+| RF-09 | Notificações de atividades | Enviar lembretes de atividades conforme configuração. | Baixa | Não implementado. |
+| RF-10 | Notificações de registro | Enviar lembretes de registro. | Baixa | Não implementado. |
+| RF-11 | Personalizar notificações | Aplicar horários e conteúdo configurados para notificações. | Baixa | Não implementado. |
+| RF-12 | Conclusão de atividade | Exibir atividade concluída no histórico. | Alta | Implementado. |
+| RF-13 | Controle de permissões | Restringir dados e telas conforme os perfis de criança e responsável. | Média | Parcial: há separação de telas e regras Firestore; não há pedido de senha do responsável. |

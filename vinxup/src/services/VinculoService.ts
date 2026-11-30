@@ -6,9 +6,7 @@ import { Vinculo } from '../types/Vinculo';
 const COLECAO = 'vinculos';
 const COLECAO_CODIGOS = 'codigosVinculo';
 
-// O id do vínculo é determinístico (responsável + criança): o mesmo par nunca
-// gera dois documentos, e as regras do Firestore conseguem checar o vínculo
-// só pelo caminho do documento.
+// O id do vínculo é determinístico (responsável + criança): o mesmo par nunca gera dois documentos, e as regras do Firestore conseguem checar o vínculo só pelo caminho do documento.
 export function idVinculo(responsavelId: string, criancaId: string): string {
   return `${responsavelId}_${criancaId}`;
 }
@@ -31,7 +29,7 @@ export async function criarVinculo(
   return { id, ...dados };
 }
 
-// Segundo (terceiro...) responsável vincula uma criança que já existe,
+// responsável vincula uma criança que já existe,
 // informando o código de vínculo dela. Devolve undefined se o código não existe.
 export async function vincularPorCodigo(
   responsavel: Usuario,

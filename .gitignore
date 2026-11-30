@@ -1,10 +1,2 @@
-# Contexto local e ferramentas de desenvolvimento
-CONTEXTO_DO_PROJETO.md
-contexto-do_projeto
+
 .openvisio/
-
-# Credenciais locais
-.env
-
-# Dependências instaladas
-node_modules/

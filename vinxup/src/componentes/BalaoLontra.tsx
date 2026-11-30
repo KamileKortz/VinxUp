@@ -6,7 +6,7 @@ type BalaoLontraProps = {
   texto: string;
 };
 
-// O Lavi (lontra) "fala" por um balão amarelo: narração e perguntas.
+// O Lavi "fala" por um balão amarelo: narração e perguntas.
 export default function BalaoLontra({ texto }: BalaoLontraProps) {
   return (
     <View style={estilos.container}>

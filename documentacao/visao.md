@@ -1,104 +1,35 @@
-# Visão do Projeto — Aplicativo de Apoio à Ansiedade Social
+# Visão do Projeto — VinxUp
 
-**Projeto:** Aplicativo para auxílio no tratamento de ansiedade social em crianças  
-**Data:** 27/03/2026  
+**Produto:** protótipo psicoeducativo de apoio ao enfrentamento da ansiedade social na infância.  
+**Público pretendido:** crianças de 10 a 13 anos com possíveis sinais leves de ansiedade social e seus responsáveis. A faixa etária orienta o conteúdo, mas ainda não é validada automaticamente pelo cadastro.
 
----
+## Contexto e objetivo
 
-## 1. Contexto e problema
+O VinxUp usa histórias escolares, personagens e exercícios inspirados em princípios da Terapia Cognitivo-Comportamental (TCC) para incentivar a identificação de situações, pensamentos automáticos, sentimentos e pensamentos alternativos. Não formula diagnósticos nem substitui psicoterapia ou avaliação profissional.
 
-A ansiedade social pode surgir ainda na infância e adolescência, causando dificuldades em interações sociais e prejuízos no desenvolvimento acadêmico e pessoal. Na prática, muitas crianças:
+O objetivo do protótipo é oferecer uma trilha curta e progressiva, registrar indicadores ao fim das atividades e permitir que responsáveis acompanhem apenas o progresso compartilhável, preservando respostas e anotações privadas da criança.
 
-- evitam situações sociais por medo de avaliação negativa;
-- não possuem acompanhamento estruturado da ansiedade;
-- não conseguem identificar evolução ou padrões de comportamento;
-- não têm acesso fácil a ferramentas de apoio baseadas em técnicas terapêuticas;
-- não possuem acompanhamento ativo por parte dos responsáveis.
+## Personas
 
-O projeto propõe um aplicativo que auxilia no enfrentamento gradual dessas situações, registrando experiências, monitorando o nível de ansiedade ao longo do tempo e permitindo o acompanhamento por responsáveis.
+- **Criança:** realiza atividades mediadas pelo personagem Lavi, registra como se sentiu e pode personalizar o personagem Amigo.
+- **Responsável:** cadastra crianças, vincula-se por código e acompanha progresso, último acesso e alertas.
 
----
+## Escopo implementado
 
-## 2. Objetivo do produto
+- cadastro e autenticação por e-mail e senha para responsável e criança;
+- vínculo inicial no cadastro da criança e vínculo adicional por código de seis caracteres;
+- uma trilha "Na escola" com seis atividades, liberadas na ordem de conclusão;
+- pontuação das perguntas reflexivas, nível de ansiedade e alerta a partir de 50% da pontuação máxima;
+- histórico privado da criança; personalização do Amigo; painel e acompanhamento do responsável;
+- regras Firestore versionadas para separar dados privados e dados compartilháveis.
 
-Disponibilizar uma aplicação que permita:
+Uma criança pode ter mais de um responsável vinculado e um responsável pode acompanhar mais de uma criança. As respostas individuais, anotações, sentimento e personalização do Amigo não são exibidos ao responsável.
 
-- cadastrar contas de responsáveis e crianças vinculadas;
-- propor desafios sociais progressivos;
-- monitorar o nível de ansiedade depois das atividades;
-- exibir histórico e evolução do usuário ao longo do tempo;
-- permitir que responsáveis acompanhem o progresso da criança.
+## Evoluções previstas
 
----
-
-## 3. Público-alvo (personas)
-
-### Persona 1 — Criança com ansiedade social
-- Apresenta dificuldade em interações sociais simples;
-- Precisa de apoio gradual para enfrentar situações do dia a dia.
-
-### Persona 2 — Pais ou responsáveis
-- Buscam ferramentas para acompanhar e auxiliar a criança;
-- Querem visualizar progresso, evolução e padrões de comportamento.
-
----
-
-## 4. Proposta de valor
-
-- Intervenção gradual: desafios sociais progressivos;
-- Acompanhamento contínuo: registro de ansiedade depois das atividades;
-- Participação dos responsáveis: monitoramento do progresso da criança;
-- Visualização de evolução: histórico e gráficos simples;
-- Base científica: uso de conceitos da terapia cognitivo-comportamental.
-
----
-
-## 5. Escopo do produto
-
-### 5.1 MVP (primeira versão)
-
-#### Sistema de usuários
-- Cadastro de responsável (conta principal);
-- Cadastro de criança vinculado obrigatoriamente a um responsável;
-- Um responsável pode acompanhar uma ou mais crianças.
-
-#### Perfil e configuração
-- Personalização do "personagem amigo" da criança.
-
-#### Desafios sociais
-- Lista de atividades organizadas por nível de ansiedade;
-- Progressão conforme desempenho do usuário.
-
-Campos mínimos do registro:
-- data (padrão “hoje”, editável);
-- nível de ansiedade depois;
-- descrição da situação (opcional).
-
-#### Consultas e visualização
-- Histórico de registros por período;
-- Gráficos simples de evolução da ansiedade;
-- Identificação de padrões (ex.: dias com maior ansiedade).
-
-#### Acompanhamento do responsável
-- Visualização do histórico e progresso da criança;
-- Acesso aos registros e gráficos.
-
----
-
-### 5.2 Fora do escopo do MVP (evoluções)
-
-- Exportação de relatórios em PDF;
-- Algoritmos avançados de personalização;
-- Controle parental avançado.
-
----
-
-## 6. Jornada do usuário (fluxo principal)
-
-- Responsável cria uma conta;
-- Responsável cadastra a criança vinculada;
-- O sistema apresenta desafios adequados;
-- Usuário realiza um desafio;
-- O sistema registra nível ansiedade;
-- Responsável acompanha o progresso;
-- Usuário consulta histórico.
+- progressão baseada em critérios clínicos validados, e não somente na atividade anterior;
+- registros antes e depois da atividade;
+- identificação de padrões ao longo do tempo;
+- gerenciamento de contas e notificações;
+- validação profissional do conteúdo e do limiar de alerta;
+- testes automatizados das regras de segurança e testes de usabilidade com o público-alvo.

@@ -1,0 +1,177 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Essas regras protegem dados de crianças. dependem de o usuário
+    // estar autenticado pelo Firebase Authentication; nenhum dado é público.
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function usuario(uid) {
+      return get(/databases/$(database)/documents/usuarios/$(uid));
+    }
+
+    function ehResponsavel(uid) {
+      return autenticado()
+        && exists(/databases/$(database)/documents/usuarios/$(uid))
+        && usuario(uid).data.tipo == 'responsavel';
+    }
+
+    // O id de todo vínculo é "{responsavelId}_{criancaId}".
+    function estaVinculado(responsavelId, criancaId) {
+      return exists(/databases/$(database)/documents/vinculos/$(responsavelId + '_' + criancaId));
+    }
+
+    function ehCriancaOuResponsavelVinculado(criancaId) {
+      return autenticado()
+        && (request.auth.uid == criancaId || estaVinculado(request.auth.uid, criancaId));
+    }
+
+    function camposExatos(dados, campos) {
+      return dados.keys().hasAll(campos) && dados.keys().hasOnly(campos);
+    }
+
+    function codigoValido(codigo) {
+      // Sem I, O, 0 e 1, em conformidade com gerarCodigoVinculo().
+      return codigo is string && codigo.matches('^[A-HJ-NP-Z2-9]{6}$');
+    }
+
+    function perfilResponsavelValido(dados) {
+      return camposExatos(dados, ['nome', 'email', 'dataNascimento', 'tipo'])
+        && dados.nome is string && dados.nome.size() > 0
+        && dados.email is string && dados.email.size() > 0
+        && dados.dataNascimento is string && dados.dataNascimento.size() > 0
+        && dados.tipo == 'responsavel';
+    }
+
+    function perfilCriancaValido(dados) {
+      return camposExatos(dados, ['nome', 'email', 'dataNascimento', 'tipo', 'codigoVinculo', 'criadoPor'])
+        && dados.nome is string && dados.nome.size() > 0
+        && dados.email is string && dados.email.size() > 0
+        && dados.dataNascimento is string && dados.dataNascimento.size() > 0
+        && dados.tipo == 'crianca'
+        && codigoValido(dados.codigoVinculo)
+        && dados.criadoPor is string
+        && ehResponsavel(dados.criadoPor);
+    }
+
+    match /usuarios/{uid} {
+      // O perfil contém e-mail e data de nascimento: somente o próprio dono lê.
+      allow get: if autenticado() && request.auth.uid == uid;
+      allow list: if false;
+      // No fluxo atual, os perfis são imutáveis após o cadastro.
+      allow create: if autenticado() && request.auth.uid == uid
+        && (perfilResponsavelValido(request.resource.data)
+          || perfilCriancaValido(request.resource.data));
+      allow update, delete: if false;
+    }
+
+    match /codigosVinculo/{codigo} {
+      // getDoc() é usado para vincular um responsável que já conhece o código.
+      allow get: if autenticado();
+      allow list: if false;
+      // O código é criado apenas pela própria criança e permanece imutável.
+      allow create: if autenticado() && codigoValido(codigo)
+        && camposExatos(request.resource.data, ['criancaId', 'criancaNome'])
+        && request.resource.data.criancaId == request.auth.uid
+        && request.resource.data.criancaNome is string
+        && request.resource.data.criancaNome == usuario(request.auth.uid).data.nome
+        && usuario(request.auth.uid).data.tipo == 'crianca'
+        && usuario(request.auth.uid).data.codigoVinculo == codigo;
+      allow update, delete: if false;
+    }
+
+    match /vinculos/{vinculoId} {
+      allow get: if autenticado()
+        && (resource.data.responsavelId == request.auth.uid || resource.data.criancaId == request.auth.uid);
+      allow list: if autenticado()
+        && (resource.data.responsavelId == request.auth.uid || resource.data.criancaId == request.auth.uid);
+      // Apenas um responsável pode criar seu próprio vínculo, usando um código
+      // que corresponde à criança informada. Vínculos não são editáveis/removíveis.
+      allow create: if autenticado() && ehResponsavel(request.auth.uid)
+        && camposExatos(request.resource.data, ['responsavelId', 'criancaId', 'responsavelNome', 'criancaNome', 'codigo', 'criadoEm'])
+        && request.resource.data.responsavelId == request.auth.uid
+        && request.resource.data.responsavelNome == usuario(request.auth.uid).data.nome
+        && request.resource.data.criancaId is string
+        && request.resource.data.criancaNome is string
+        && request.resource.data.criadoEm is int
+        && codigoValido(request.resource.data.codigo)
+        && vinculoId == request.auth.uid + '_' + request.resource.data.criancaId
+        && !exists(/databases/$(database)/documents/vinculos/$(vinculoId))
+        && exists(/databases/$(database)/documents/codigosVinculo/$(request.resource.data.codigo))
+        && get(/databases/$(database)/documents/codigosVinculo/$(request.resource.data.codigo)).data.criancaId == request.resource.data.criancaId
+        && get(/databases/$(database)/documents/codigosVinculo/$(request.resource.data.codigo)).data.criancaNome == request.resource.data.criancaNome;
+      allow update, delete: if false;
+    }
+
+    match /progressos/{progressoId} {
+      allow get, list: if ehCriancaOuResponsavelVinculado(resource.data.criancaId);
+      // A primeira gravação só abre a atividade.
+      allow create: if autenticado() && request.auth.uid == request.resource.data.criancaId
+        && camposExatos(request.resource.data, ['criancaId', 'atividadeId', 'status', 'iniciadaEm'])
+        && request.resource.data.atividadeId is string
+        && request.resource.data.status == 'em_andamento'
+        && request.resource.data.iniciadaEm is int
+        && progressoId == request.auth.uid + '_' + request.resource.data.atividadeId;
+      // A criança pode apenas transformar seu próprio progresso em concluído.
+      allow update: if autenticado() && request.auth.uid == resource.data.criancaId
+        && resource.data.status == 'em_andamento'
+        && camposExatos(request.resource.data, ['criancaId', 'atividadeId', 'status', 'iniciadaEm', 'concluidaEm', 'pontuacao', 'pontuacaoMaxima', 'nivel', 'alerta'])
+        && request.resource.data.criancaId == resource.data.criancaId
+        && request.resource.data.atividadeId == resource.data.atividadeId
+        && request.resource.data.iniciadaEm == resource.data.iniciadaEm
+        && request.resource.data.status == 'concluida'
+        && request.resource.data.concluidaEm is int
+        && request.resource.data.pontuacao is int && request.resource.data.pontuacao >= 0
+        && request.resource.data.pontuacaoMaxima is int && request.resource.data.pontuacaoMaxima > 0
+        && request.resource.data.pontuacao <= request.resource.data.pontuacaoMaxima
+        && ((request.resource.data.nivel == 'nenhum' && request.resource.data.pontuacao * 4 < request.resource.data.pontuacaoMaxima)
+          || (request.resource.data.nivel == 'leve' && request.resource.data.pontuacao * 4 >= request.resource.data.pontuacaoMaxima && request.resource.data.pontuacao * 2 < request.resource.data.pontuacaoMaxima)
+          || (request.resource.data.nivel == 'moderado' && request.resource.data.pontuacao * 2 >= request.resource.data.pontuacaoMaxima && request.resource.data.pontuacao * 4 < request.resource.data.pontuacaoMaxima * 3)
+          || (request.resource.data.nivel == 'extremo' && request.resource.data.pontuacao * 4 >= request.resource.data.pontuacaoMaxima * 3))
+        && request.resource.data.alerta is bool
+        && request.resource.data.alerta == (request.resource.data.pontuacao * 2 >= request.resource.data.pontuacaoMaxima);
+      allow delete: if false;
+    }
+
+    match /diarios/{diarioId} {
+      // Respostas, anotações e sentimento nunca são compartilhados com responsáveis.
+      allow get, list: if autenticado() && resource.data.criancaId == request.auth.uid;
+      allow create: if autenticado() && request.auth.uid == request.resource.data.criancaId
+        && camposExatos(request.resource.data, ['criancaId', 'atividadeId', 'respostas', 'notas', 'escritas', 'sentimento', 'anotacao', 'criadoEm'])
+        && request.resource.data.atividadeId is string
+        && request.resource.data.respostas is list
+        && request.resource.data.notas is list
+        && request.resource.data.escritas is list
+        && request.resource.data.sentimento is int
+        && request.resource.data.sentimento >= 0 && request.resource.data.sentimento <= 4
+        && request.resource.data.anotacao is string
+        && request.resource.data.criadoEm is int
+        && diarioId == request.auth.uid + '_' + request.resource.data.atividadeId;
+      allow update, delete: if false;
+    }
+
+    match /amigos/{criancaId} {
+      allow get: if autenticado() && request.auth.uid == criancaId;
+      allow list: if false;
+      allow create, update: if autenticado() && request.auth.uid == criancaId
+        && camposExatos(request.resource.data, ['nome', 'genero', 'especie', 'cor'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0
+        && request.resource.data.genero in ['menino', 'menina', 'neutro']
+        && request.resource.data.especie in ['gato', 'cachorro', 'coelho', 'urso', 'raposa', 'panda']
+        && request.resource.data.cor in ['azul', 'amarelo', 'rosa', 'verde', 'lilas'];
+      allow delete: if false;
+    }
+
+    match /acessos/{criancaId} {
+      allow get: if ehCriancaOuResponsavelVinculado(criancaId);
+      allow list: if false;
+      allow create, update: if autenticado() && request.auth.uid == criancaId
+        && camposExatos(request.resource.data, ['criancaId', 'ultimoAcessoEm'])
+        && request.resource.data.criancaId == criancaId
+        && request.resource.data.ultimoAcessoEm is int;
+      allow delete: if false;
+    }
+  }
+}

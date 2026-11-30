@@ -1,39 +1,124 @@
 # Arquitetura do VinxUp
 
-## Tecnologias
+Descrição da arquitetura do protótipo, feita a partir do código em `vinxup/`.
 
-O protótipo é desenvolvido em React Native 0.81 com Expo SDK 54, Expo Router, TypeScript e Firebase. O Firebase Authentication autentica por e-mail e senha; o Cloud Firestore armazena os dados. Em dispositivos nativos, a sessão é persistida com AsyncStorage.
+## 1. Tecnologias
 
-## Organização do código
-
-| Local | Responsabilidade |
+| Camada | Tecnologia |
 | --- | --- |
-| `app/` | Rotas do Expo Router; cada arquivo encaminha para uma tela. |
-| `src/telas/` | Fluxos e estado das telas. |
-| `src/componentes/` | Componentes visuais reutilizáveis. |
-| `src/services/` | Firebase, sessão, usuários, vínculos, progresso, diário, acesso, Amigo e conteúdo da trilha. |
-| `src/types/` | Tipos de domínio. |
-| `src/utils/` | Pontuação, alertas, datas e tema. |
+| Aplicativo | React Native 0.81 com Expo SDK 54 |
+| Linguagem | TypeScript |
+| Navegação | Expo Router (rotas pela estrutura de arquivos) |
+| Autenticação | Firebase Authentication (e-mail e senha) |
+| Banco de dados | Cloud Firestore (NoSQL: coleções e documentos) |
+| Sessão no app nativo | AsyncStorage (persistência do login) |
 
-O conteúdo da trilha permanece no código em `TrilhaService.ts`; não é buscado no banco nesta versão.
+## 2. Organização do código
 
-## Dados e privacidade
+```text
+vinxup/
+├── app/                 # só rotas: cada arquivo aponta para uma tela
+└── src/
+    ├── telas/           # uma tela por arquivo (Login, Trilha, Atividade, Painel...)
+    ├── componentes/     # BalaoLontra, BarraNavegacao, AlertaAnsiedade, ...
+    ├── services/        # acesso a dados (Firebase) e conteúdo da trilha
+    ├── types/           # tipos TypeScript (Usuario, Vinculo, Progresso, Diario...)
+    └── utils/           # pontuação de ansiedade, datas, tema (cores)
+```
 
-| Coleção | Conteúdo | Leitura prevista |
-| --- | --- | --- |
-| `usuarios` | Perfil, tipo, data de nascimento e, para criança, código e criador. | Apenas o próprio usuário. |
-| `codigosVinculo` | Código de seis caracteres e identificação da criança. | Usuário autenticado que conhece o código, por leitura direta. |
-| `vinculos` | Relação responsável–criança. | Participantes do vínculo. |
-| `progressos` | Estado, datas, pontuação, nível e alerta da atividade. | Criança e responsáveis vinculados. |
-| `diarios` | Respostas, notas, escritas, sentimento e anotação. | Apenas a criança. |
-| `amigos` | Personalização do Amigo. | Apenas a criança. |
-| `acessos` | Último acesso da criança. | Criança e responsáveis vinculados. |
+Regra de dependência: **telas → services → Firebase**. As telas não falam direto com o
+banco (exceto o login e o cadastro, que chamam o Firebase Authentication). O conteúdo da trilha
+fica em `TrilhaService.ts`, e não no Firestore, nesta etapa; como as telas só chamam o service,
+mover o conteúdo para o banco depois não exige mexer nelas.
 
-As regras em `vinxup/firestore.rules` restringem os acessos descritos, mantêm códigos e vínculos imutáveis e validam os campos principais. Elas devem ser publicadas no Firebase antes do uso do aplicativo. A classificação do perfil ainda é definida pelo cliente no cadastro; não há Custom Claims ou validação por servidor nesta versão.
+```mermaid
+flowchart LR
+    T[Telas] --> S[Services]
+    T --> C[Componentes]
+    T --> U[Utils: pontuação, datas, tema]
+    S --> FA[Firebase Authentication]
+    S --> FS[(Cloud Firestore)]
+    S --> TR[Conteúdo da trilha - local]
+```
 
-## Fluxos relevantes
+## 3. Modelo de dados (Cloud Firestore)
 
-- No cadastro de criança, é usada uma segunda instância Firebase com sessão em memória para criar a conta sem encerrar a sessão do responsável.
-- A atividade cria um progresso `em_andamento`; ao concluir, salva primeiro o diário privado e depois o progresso público como `concluida`.
-- O alerta é acionado a partir de 50% da pontuação máxima; o painel considera alguma das três últimas atividades concluídas com alerta.
-- A progressão é linear: a atividade seguinte exige a conclusão da anterior.
+| Coleção | Id do documento | Conteúdo | Quem lê |
+| --- | --- | --- | --- |
+| `usuarios` | uid do Firebase Auth | nome, e-mail, data de nascimento, tipo (`responsavel` ou `crianca`); só criança: `codigoVinculo` e `criadoPor` | o próprio usuário |
+| `codigosVinculo` | código de 6 caracteres | `criancaId`, `criancaNome` | consulta pelo código exato |
+| `vinculos` | `responsavelId_criancaId` | ids e nomes do par, código usado, data | responsável e criança do par |
+| `progressos` | `criancaId_atividadeId` | status (`em_andamento`/`concluida`), datas, pontuação, pontuação máxima, nível, alerta | criança e responsáveis vinculados |
+| `diarios` | `criancaId_atividadeId` | respostas das perguntas, notas, frases escritas, sentimento, anotação | **somente a criança** |
+| `amigos` | id da criança | nome, gênero, espécie e cor do personagem Amigo | **somente a criança** |
+| `acessos` | id da criança | data e hora do último acesso | criança e responsáveis vinculados |
+
+Decisões de projeto:
+
+- **Privacidade por separação de dados:** o que o responsável pode ver (`progressos`, `acessos`)
+  fica em documentos diferentes do que é privado da criança (`diarios`, `amigos`).
+- **Ids determinísticos** (`responsavelId_criancaId`, `criancaId_atividadeId`): o mesmo par nunca
+  gera dois documentos, e as regras de segurança checam o vínculo só pelo caminho do documento.
+- **Vínculo N para N:** um responsável pode ter várias crianças, e uma criança pode ter vários
+  responsáveis (um documento em `vinculos` por par).
+
+## 4. Fluxos principais
+
+### 4.1 Sessão e navegação inicial
+
+1. `app/_layout.tsx` espera o Firebase Authentication responder se há sessão salva.
+2. A tela de carregamento fica visível por 2,5 s.
+3. Com sessão: responsável vai para `/painel` e criança para `/trilha`. Sem sessão: `/login`.
+
+### 4.2 Cadastro e vínculo
+
+```mermaid
+sequenceDiagram
+    participant R as Responsável
+    participant A as App
+    participant FA as Firebase Auth
+    participant FS as Firestore
+    R->>A: Cadastrar criança (nome, e-mail, nascimento, senha)
+    A->>FA: cria conta da criança (instância secundária)
+    A->>FS: grava usuarios e codigosVinculo
+    A->>FA: encerra a sessão secundária
+    A->>FS: cria vinculos (responsável + criança)
+    A-->>R: exibe o código de vínculo
+```
+
+Uma segunda instância do Firebase (sessão só em memória) é usada porque criar uma conta no
+Firebase Authentication já a conecta; com a instância principal, o responsável seria deslogado.
+
+Outro responsável se vincula a uma criança existente informando o código de 6 caracteres
+(`VinculoService.vincularPorCodigo`).
+
+### 4.3 Realização de uma atividade
+
+1. A trilha calcula o estado de cada módulo: concluído, disponível (primeiro ou anterior concluído) ou bloqueado.
+2. Ao abrir a atividade, o app confere perfil, existência, conclusão e desbloqueio; cria o progresso `em_andamento`.
+3. Passos em sequência: narrativa, pergunta pontuada, classificar, escolha, nota, escrita. O botão "Continuar" só habilita com o passo completo.
+4. Fechamento: sentimento (obrigatório) e anotação (opcional).
+5. Ao concluir: calcula pontuação, nível e alerta; **grava `diarios` e depois `progressos`** (o responsável nunca vê "concluída" sem o diário salvo).
+
+### 4.4 Pontuação e alerta (`src/utils/ansiedade.ts`)
+
+- Cada pergunta pontuada tem 4 respostas: nenhum = 0, leve = 1, moderado = 2, extremo = 3.
+- Cada atividade tem 2 perguntas pontuadas: pontuação máxima 6.
+- Nível pela proporção: abaixo de 25% nenhum; abaixo de 50% leve; abaixo de 75% moderado; a partir daí extremo.
+- **Alerta:** pontuação maior ou igual a 50% do máximo (3 ou mais de 6), por analogia ao corte 6/12 do Mini-SPIN.
+- O painel do responsável mostra aviso se qualquer uma das 3 últimas atividades concluídas teve alerta.
+- Os valores são um ponto de partida e **precisam ser validados por profissionais de psicologia**. O app não faz diagnóstico.
+
+## 5. Segurança e privacidade
+
+- Cada tela confere o tipo de usuário e redireciona quem não deveria estar nela.
+- As regras do Firestore (`firestore.rules`) devem garantir que somente a criança leia `diarios` e
+  `amigos`, e que o responsável leia apenas dados de crianças vinculadas a ele.
+- Limitações conhecidas: o tipo de perfil é definido pelo app no cadastro (validação no servidor
+  exigiria Cloud Functions ou custom claims); o código de vínculo usa `Math.random` (suficiente para
+  protótipo); as regras ainda precisam de testes automatizados (Rules Playground ou emulador).
+
+## 6. Fora do escopo desta versão
+
+Notificações (RF-09, RF-10, RF-11), edição e exclusão de contas (RF-08), identificação de padrões
+de ansiedade ao longo do tempo (RF-07, parcial) e pedido de senha do responsável (RF-13, parcial).

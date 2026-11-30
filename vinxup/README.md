@@ -33,11 +33,3 @@ src/
 └── utils/                 # alerta, ansiedade (pontuação), datas, tema
 firestore.rules            # regras de segurança (publicar no console)
 ```
-
-## Pontos de atenção
-
-- **Pontuação e limite de alerta:** estão em `src/utils/ansiedade.ts` (0 a 3 pontos por pergunta; alerta a partir de 50% da pontuação máxima, espelhando o corte do mini-SPIN). São valores iniciais: valide o ponto de corte com a orientadora/psicóloga. O app não faz diagnóstico.
-- **Conteúdo das atividades** (`src/services/TrilhaService.ts`) é de exemplo, para revisão.
-- **Contas antigas:** documentos de `usuarios` criados na versão anterior (com senha gravada no Firestore) não têm conta no Firebase Auth. Apague-os no console e cadastre de novo.
-- **Cadastro de criança:** se a criança for criada mas o vínculo falhar (ex.: queda de internet), o email dela fica "em uso". Nesse caso, apague a conta em Authentication no console e tente de novo.
-- O código de vínculo é gerado com `Math.random` (suficiente para protótipo; use geração segura antes de produção).
